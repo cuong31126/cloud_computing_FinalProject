@@ -1,0 +1,20 @@
+# Thư mục lưu trữ riêng tư (Prompt, bản nháp AI, log nội bộ) - NGHIÊM CẤM đẩy lên GitHub
+_private_ai_logs/
+AI_USAGE_LOG.md
+
+# Thông tin nhạy cảm / AWS Credentials
+.env
+*.pem
+*.key
+*credentials*
+*secret*
+
+# Hệ điều hành & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+*.tmp
+__pycache__/
+*.pyc
