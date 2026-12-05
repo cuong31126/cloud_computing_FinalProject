@@ -12,17 +12,28 @@
 Trong tuần đầu tiên, công việc tập trung vào 2 mảng chính: nghiên cứu lý thuyết các dịch vụ AWS và thiết kế bản vẽ kiến trúc (chiếm khoảng 70% khối lượng), kết hợp thực hành dựng hạ tầng nền tảng cơ bản trên AWS Learner Lab để kiểm chứng quyền hạn và cách gắn nhãn tài nguyên (chiếm 30% khối lượng). Mọi thao tác thực hành đều tuân thủ giới hạn ngân sách $50 của Learner Lab.
 
 ## 2. TÌM HIỂU CÁC DỊCH VỤ AWS VÀ CƠ CHẾ HOẠT ĐỘNG (THEO Ý HIỂU)
-Bài toán đặt ra là làm sao tự động bật máy chủ trước giờ học và tắt máy khi tan học để không bị trừ tiền oan nếu quên tắt. Qua tìm hiểu tài liệu AWS và thư viện `boto3`, vai trò của từng dịch vụ trong đồ án được tóm tắt theo bản chất kỹ thuật như sau:
+Ý tưởng của đồ án giống như hệ thống **công tắc hẹn giờ tự động**: tới giờ học thì tự bật máy lên dùng, hết giờ học thì tự tắt hết để không bị trừ tiền oan trong tài khoản Learner Lab $50. Toàn bộ hệ thống chia thành 4 nhóm chức năng chính:
 
-* **Resource Tags (Nhãn phân loại tài nguyên):** Bản chất là các cặp `Key : Value` dán lên từng máy chủ hoặc cơ sở dữ liệu. Thay vì phải gõ cứng mã ID của từng máy vào trong code (rất khó bảo trì khi thêm máy mới), ta quy ước dán nhãn `Schedule = class-hours` kèm `Project = ClassScheduler` và `Owner = 24110174`. Khi chạy, code chỉ việc quét xem tài nguyên nào có nhãn này thì mới thực hiện bật hoặc tắt.
-* **Amazon EventBridge:** Đóng vai trò như bộ hẹn giờ tự động (Cron Job trên đám mây). Khi tới khung giờ quy định (ví dụ 07:00 sáng hoặc 17:30 chiều giờ Việt Nam, quy đổi sang giờ UTC trên AWS), EventBridge tự động phát sự kiện đánh thức hàm Lambda chạy.
-* **AWS Lambda (Python `boto3`):** Là nơi chứa logic xử lý chính mà không cần thuê máy chủ chạy 24/7. Qua tìm hiểu thư viện `boto3`, điểm cần lưu ý nhất là 3 loại tài nguyên có tên trạng thái và lệnh gọi API hoàn toàn khác nhau:
-  * **Amazon EC2:** Trạng thái chạy là `running`, trạng thái tắt là `stopped`. Dùng hàm `start_instances()` và `stop_instances()`.
-  * **Amazon RDS:** Trạng thái chạy là `available`, trạng thái tắt là `stopped`. Dùng hàm `start_db_instance()` và `stop_db_instance()`. Đặc biệt, RDS chỉ cho phép tắt khi đang `available` (nếu đang backup hay vừa tạo sẽ báo lỗi) và tự bật lại sau 7 ngày.
-  * **Amazon SageMaker Notebook:** Trạng thái chạy là `InService`, trạng thái tắt là `Stopped`. Dùng hàm `start_notebook_instance()` và `stop_notebook_instance()`. Đây là dịch vụ tốn tiền nhanh nhất (~$0.05/giờ) nên cần kiểm soát rất chặt.
-* **IAM `LabRole`:** Môi trường AWS Learner Lab khóa quyền tạo mới User hay Role IAM. Do đó, hàm Lambda bắt buộc phải mượn quyền từ **`LabRole`** có sẵn để được phép đọc Tag và gửi lệnh bật/tắt sang EC2, RDS, SageMaker.
-* **Amazon CloudWatch & Amazon SNS:** Đóng vai trò giám sát và báo cáo. Mỗi lần Lambda tắt hoặc bật máy xong sẽ đẩy một chỉ số (Custom Metric) lên CloudWatch và gửi email thống kê qua SNS. Nếu lệnh tắt bị lỗi hoặc có máy chạy quá khung giờ cho phép, CloudWatch Alarm sẽ kích hoạt SNS gửi mail cảnh báo ngay.
-* **AWS CloudFormation:** Đóng vai trò đóng gói toàn bộ các dịch vụ trên (Lambda, EventBridge, SNS, CloudWatch Alarm) thành một bản mẫu YAML duy nhất (Infrastructure as Code), giúp triển khai đồng bộ chỉ bằng một lệnh và xóa sạch sẽ sau khi dùng xong.
+**a) Nhóm phân loại và hẹn giờ tự động**
+* **Resource Tags (Nhãn dán tài nguyên):** Giống như tờ giấy nhớ dán lên từng máy để đánh dấu máy nào thuộc diện tự động bật/tắt. Thay vì viết cứng mã ID của từng máy vào code (rất bất tiện khi tạo thêm máy mới), ta dán chung bộ nhãn `Schedule = class-hours`, `Project = ClassScheduler`, `Owner = 24110174`. Khi chạy, hệ thống chỉ quét đúng những máy có nhãn này để thao tác, tránh tắt nhầm máy khác.
+* **Amazon EventBridge (Bộ hẹn giờ):** Đóng vai trò như đồng hồ báo thức trên AWS. Khi tới đúng khung giờ quy định (ví dụ 07:00 sáng bật máy, 17:30 chiều tắt máy theo giờ Việt Nam, được quy đổi sang giờ UTC trên AWS), EventBridge tự động gửi tín hiệu gọi hàm Lambda thức dậy làm việc.
+
+**b) Nhóm xử lý trung tâm và tài nguyên mục tiêu**
+* **AWS Lambda (Bộ não xử lý):** Là nơi chạy đoạn code Python (`boto3`) thực hiện việc quét Tag và ra lệnh bật/tắt. Lợi thế của Lambda là chỉ tốn tiền trong vài giây code chạy rồi tự nghỉ, không cần thuê một máy chủ chạy 24/7 chỉ để canh giờ.
+* **3 loại tài nguyên cần điều khiển:** Khi tìm hiểu thư viện `boto3`, điểm dễ nhầm lẫn nhất là mỗi dịch vụ có tên trạng thái và tên hàm API gọi khác nhau:
+
+| Dịch vụ | Trạng thái đang chạy | Trạng thái đã tắt | Hàm Boto3 dùng để Bật / Tắt | Lưu ý thực tế |
+| :--- | :--- | :--- | :--- | :--- |
+| **Amazon EC2** (Máy ảo) | `running` | `stopped` | `start_instances()` / `stop_instances()` | Tắt xong không tính phí CPU, chỉ tốn ít phí ổ cứng EBS. |
+| **Amazon RDS** (Database) | `available` | `stopped` | `start_db_instance()` / `stop_db_instance()` | Chỉ tắt được khi đang `available` (không đang backup); AWS tự bật lại sau 7 ngày. |
+| **SageMaker Notebook** | `InService` | `Stopped` | `start_notebook_instance()` / `stop_notebook_instance()` | Ngốn tiền nhanh nhất (~$0.05/giờ), phải kiểm tra tắt kỹ sau khi test. |
+
+**c) Nhóm phân quyền và giám sát sự cố**
+* **IAM `LabRole` (Chìa khóa cấp quyền):** Vì AWS Learner Lab khóa tính năng tự tạo User hoặc Role mới, hàm Lambda bắt buộc phải dùng **`LabRole`** có sẵn để xin phép đọc Tag và gửi lệnh bật/tắt sang EC2, RDS, SageMaker.
+* **Amazon CloudWatch & Amazon SNS (Giám sát & Gửi mail):** Mỗi lần Lambda chạy xong sẽ ghi lại một chỉ số (Custom Metric) lên CloudWatch và gửi email báo cáo qua SNS để biết máy nào đang chạy. Nếu lỡ có máy nào tắt bị lỗi hoặc chạy lố giờ học, CloudWatch Alarm sẽ báo động để SNS gửi mail cảnh báo ngay.
+
+**d) Nhóm đóng gói triển khai**
+* **AWS CloudFormation (Bản thiết kế tự động):** Gom toàn bộ cấu hình của Lambda, EventBridge, SNS và CloudWatch vào một file YAML duy nhất. Nhờ vậy, khi triển khai hay lúc nộp xong muốn dọn sạch tài nguyên chỉ cần chạy 1 thao tác tạo/xóa Stack là xong, không sợ sót rác gây tốn tiền.
 
 ## 3. THIẾT KẾ KIẾN TRÚC TỔNG THỂ VÀ QUY TẮC VẬN HÀNH
 
