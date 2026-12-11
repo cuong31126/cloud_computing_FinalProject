@@ -1,0 +1,22 @@
+Nói cho học sinh lớp 5 dễ hiểu thì bài thực hành này giống như việc nâng cấp một cửa hàng bán cà phê từ kiểu "một người làm tất cả" sang kiểu "chia thành nhiều bộ phận tự động hóa" vậy.
+
+Cụ thể có 4 ý chính:
+
+Chia nhỏ công việc (Microservices):
+Lúc đầu, cả trang web là một khối to đùng (Monolithic), khách mua hàng và nhân viên quản lý dùng chung một chỗ — giống như một người vừa đứng bán hàng vừa tự kiểm kho, hễ sửa cái gì là cả quán phải tạm dừng. Bạn đã tách nó làm 2 phần riêng biệt:
+
+Phần của Khách hàng (customer): Chỉ được xem danh sách nhà cung cấp cà phê (giống menu chỉ để xem).
+
+Phần của Nhân viên (employee): Được phép thêm, sửa, xóa dữ liệu (giống quầy thu ngân/kho chỉ dành cho nhân viên).
+
+Đóng gói vào hộp tiêu chuẩn (Docker & ECS):
+Thay vì cài phần mềm lỉnh kỉnh lên từng máy tính, bạn đóng gói từng bộ phận vào các chiếc "hộp" gọn nhẹ (Docker container) và thả lên đám mây (Amazon ECS) để chúng tự chạy mà không cần bạn phải tự tay bật tắt máy chủ.
+
+Dây chuyền lắp ráp tự động (CI/CD Pipeline):
+Bạn xây một dây chuyền robot (CodePipeline + CodeDeploy). Mỗi khi bạn sửa màu thanh menu của nhân viên từ tối sang sáng rồi đẩy lên kho, dây chuyền tự động lấy bản mới, dựng ra một phiên bản chạy thử, kiểm tra ổn định rồi mới chuyển khách sang dùng bản mới mà trang web không bị sập giây nào (Blue/Green Deployment).
+
+Bảo vệ cửa ra vào & tự tăng nhân viên khi đông khách (ALB & Scaling):
+
+Cổng bảo vệ (Load Balancer): Tự phân luồng khách vào cửa thường, nhân viên vào cửa /admin/*, và khóa chặt cửa nhân viên chỉ cho đúng máy tính của bạn (171.253.191.211) đi qua.
+
+Nhân bản khi đông khách: Khi khách vào xem đông, bạn chỉ cần bấm nút tăng số hộp customer từ 1 lên 3 hộp chạy song song mà không làm ảnh hưởng gì đến khu vực của nhân viên.
