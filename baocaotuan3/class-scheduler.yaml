@@ -1,0 +1,77 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'ClassScheduler IaC - Automated start/stop resources with CloudWatch Alarm'
+
+Parameters:
+  NotificationEmail:
+    Type: String
+    Default: '24110174@student.hcmute.edu.vn'
+    Description: Email nhan bao cao va canh bao su co
+  LabRoleArn:
+    Type: String
+    Default: 'arn:aws:iam::879666178819:role/LabRole'
+    Description: ARN cua LabRole co san trong AWS Learner Lab
+  TagKey:
+    Type: String
+    Default: 'Schedule'
+  TagValue:
+    Type: String
+    Default: 'class-hours'
+
+Resources:
+  ClassScheduleSNSTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: 'ClassScheduleReport-IaC'
+
+  ClassScheduleSNSSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      Protocol: email
+      Endpoint: !Ref NotificationEmail
+      TopicArn: !Ref ClassScheduleSNSTopic
+
+  ClassScheduleLambda:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: 'ClassScheduleManager-IaC'
+      Runtime: 'python3.12'
+      Handler: 'index.lambda_handler'
+      Role: !Ref LabRoleArn
+      Timeout: 60
+      Environment:
+        Variables:
+          TAG_KEY: !Ref TagKey
+          TAG_VALUE: !Ref TagValue
+          SNS_TOPIC_ARN: !Ref ClassScheduleSNSTopic
+      Code:
+        ZipFile: |
+          import os, boto3
+          def lambda_handler(event, context):
+              action = event.get('action', 'report')
+              return {'statusCode': 200, 'action': action, 'message': 'Deployed via CloudFormation'}
+
+  LambdaErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: 'ClassScheduleManager-IaC-Error-Alarm'
+      AlarmDescription: 'Canh bao khi ham Lambda IaC bi loi'
+      Namespace: 'AWS/Lambda'
+      MetricName: 'Errors'
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ClassScheduleLambda
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      AlarmActions:
+        - !Ref ClassScheduleSNSTopic
+
+Outputs:
+  LambdaFunctionArn:
+    Description: 'ARN cua ham Lambda duoc tao'
+    Value: !GetAtt ClassScheduleLambda.Arn
+  SNSTopicArn:
+    Description: 'ARN cua SNS Topic duoc tao'
+    Value: !Ref ClassScheduleSNSTopic
