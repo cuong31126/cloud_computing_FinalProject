@@ -16,5 +16,7 @@ Thumbs.db
 .idea/
 *.log
 *.tmp
+~$*
+~WRL*.tmp
 __pycache__/
 *.pyc

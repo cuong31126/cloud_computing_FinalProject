@@ -9,9 +9,7 @@
 - Lớp học phần: CLCO330179_24_2_04
 - Giảng viên hướng dẫn: Thầy Huỳnh Xuân Phụng
 - Thời gian thực hiện: Tuần 3 (19/12/2026 – 25/12/2026)
-- Link commit GitHub Tuần 3: <DAN_LINK_COMMIT_TUAN_3_TAI_DAY>
-
----
+- Link commit GitHub Tuần 3: [github.com/cuong31126/cloud_computing_FinalProject/commit/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01](https://github.com/cuong31126/cloud_computing_FinalProject/commit/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01)
 
 ## 1. MỤC TIÊU VÀ PHẠM VI TUẦN 3
 
@@ -87,24 +85,42 @@ Hệ thống điều phối và giám sát được đóng gói vào tệp `baoc
 ## 5. KIỂM SOÁT NGÂN SÁCH (MỐC RDS 7 NGÀY - 19/12/2026)
 
 - Vào ngày 19/12/2026 (đúng 7 ngày kể từ lần dừng 12/12/2026), đã thực hiện kiểm tra database `class-scheduler-db` trên Amazon RDS Console.
-- Thực hiện bật lại và chuyển về trạng thái **`Stopped temporarily`** để reset bộ đếm 7 ngày sang tuần tiếp theo (dự kiến đến ngày 26/12/2026), đồng thời giữ EC
+- Thực hiện bật lại và chuyển về trạng thái **`Stopped temporarily`** để reset bộ đếm 7 ngày sang tuần tiếp theo (dự kiến đến ngày 26/12/2026), đồng thời giữ EC2 và SageMaker ở trạng thái dừng nhằm bảo toàn ngân sách Learner Lab.
 
 ## 6. DANH MỤC HÌNH ẢNH MINH CHỨNG TUẦN 3
 
 - **Hình 3.1:** Kết quả mô phỏng lỗi trên hàm Lambda `ClassScheduleManager` (`test-report` failed).
-  ![Hình 3.1: Mô phỏng lỗi Lambda](./testerror.png)
+  ![Hình 3.1: Mô phỏng lỗi Lambda](https://raw.githubusercontent.com/cuong31126/cloud_computing_FinalProject/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01/baocaotuan3/testerror.png)
+  *Nếu ảnh không hiển thị, xem minh chứng tại: [link ảnh](https://github.com/cuong31126/cloud_computing_FinalProject/blob/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01/baocaotuan3/testerror.png) – [link commit](https://github.com/cuong31126/cloud_computing_FinalProject/commit/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01)*
 - **Hình 3.2:** CloudWatch Alarm `ClassScheduleManager-Error-Alarm` chuyển sang trạng thái `In alarm` (`Errors >= 1`).
-  ![Hình 3.2: CloudWatch Alarm In alarm](./log_inalarm.png)
+  ![Hình 3.2: CloudWatch Alarm In alarm](https://raw.githubusercontent.com/cuong31126/cloud_computing_FinalProject/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01/baocaotuan3/log_inalarm.png)
+  *Nếu ảnh không hiển thị, xem minh chứng tại: [link ảnh](https://github.com/cuong31126/cloud_computing_FinalProject/blob/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01/baocaotuan3/log_inalarm.png) – [link commit](https://github.com/cuong31126/cloud_computing_FinalProject/commit/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01)*
 - **Hình 3.3:** Email cảnh báo tự động gửi từ AWS SNS về hộp thư sinh viên.
-  ![Hình 3.3: Email cảnh báo từ SNS](./gmail_alarm.png)
+  ![Hình 3.3: Email cảnh báo từ SNS](https://raw.githubusercontent.com/cuong31126/cloud_computing_FinalProject/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01/baocaotuan3/gmail_alarm.png)
+  *Nếu ảnh không hiển thị, xem minh chứng tại: [link ảnh](https://github.com/cuong31126/cloud_computing_FinalProject/blob/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01/baocaotuan3/gmail_alarm.png) – [link commit](https://github.com/cuong31126/cloud_computing_FinalProject/commit/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01)*
 - **Hình 3.4:** Kết quả triển khai CloudFormation `ClassScheduler-Stack` đạt `CREATE_COMPLETE` (tab `Resources` – đủ 4 tài nguyên).
-  ![Hình 3.4: CloudFormation Stack Resources](./stack_resources.png)
+  ![Hình 3.4: CloudFormation Stack Resources](https://raw.githubusercontent.com/cuong31126/cloud_computing_FinalProject/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01/baocaotuan3/stack_resources.png)
+  *Nếu ảnh không hiển thị, xem minh chứng tại: [link ảnh](https://github.com/cuong31126/cloud_computing_FinalProject/blob/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01/baocaotuan3/stack_resources.png) – [link commit](https://github.com/cuong31126/cloud_computing_FinalProject/commit/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01)*
 - **Hình 3.5:** Kết quả đầu ra trên tab `Outputs` của `ClassScheduler-Stack`.
-  ![Hình 3.5: CloudFormation Stack Outputs](./stack_output.png)
+  ![Hình 3.5: CloudFormation Stack Outputs](https://raw.githubusercontent.com/cuong31126/cloud_computing_FinalProject/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01/baocaotuan3/stack_output.png)
+  *Nếu ảnh không hiển thị, xem minh chứng tại: [link ảnh](https://github.com/cuong31126/cloud_computing_FinalProject/blob/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01/baocaotuan3/stack_output.png) – [link commit](https://github.com/cuong31126/cloud_computing_FinalProject/commit/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01)*
 - **Hình 3.6:** Xác nhận dọn dẹp sạch `ClassScheduler-Stack` (trạng thái `DELETE_COMPLETE`).
-  ![Hình 3.6: CloudFormation Delete Stack](./deleteStack.png)
+  ![Hình 3.6: CloudFormation Delete Stack](https://raw.githubusercontent.com/cuong31126/cloud_computing_FinalProject/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01/baocaotuan3/deleteStack.png)
+  *Nếu ảnh không hiển thị, xem minh chứng tại: [link ảnh](https://github.com/cuong31126/cloud_computing_FinalProject/blob/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01/baocaotuan3/deleteStack.png) – [link commit](https://github.com/cuong31126/cloud_computing_FinalProject/commit/a815ee01a8c0c3a05bcee4a51b6b4e4dfbd80c01)*
 
 ---
+
+
+
+## 7. NHẬT KÝ CÔNG VIỆC TUẦN 3 (WORKLOG)
+
+| Ngày thực hiện     | Nội dung công việc thực hiện                                                                                                                             |       Số giờ       | Kết quả đạt được                                 |
+| :-------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------: | :------------------------------------------------------ |
+| 19/12/2026            | Tạo CloudWatch Alarm `ClassScheduleManager-Error-Alarm`, mô phỏng lỗi biến `SNS_TOPIC_ARN` trên Lambda và kiểm chứng email cảnh báo SNS.       |        2 giờ        | Alarm chuyển `In alarm`, nhận đủ email cảnh báo |
+| 19/12/2026            | Kiểm tra RDS `class-scheduler-db` mốc 7 ngày (reset `Stopped temporarily`), kiểm tra trạng thái dừng của EC2/SageMaker.                           |        2 giờ        | Bảo toàn ngân sách Learner Lab                      |
+| 19/12/2026            | Viết template CloudFormation `class-scheduler.yaml`, chạy `Create Stack` kiểm thử 4 tài nguyên + `Outputs`, sau đó `Delete Stack` dọn sạch. |        2 giờ        | Stack đạt `CREATE_COMPLETE` và `DELETE_COMPLETE` |
+| 19/12/2026            | Lập bảng Failure Mode Analysis (5 kịch bản lỗi), tổng hợp minh chứng, viết báo cáo Tuần 3 và đẩy lên GitHub.                                  |        2 giờ        | Hoàn thiện `baocaotuan3.md`                         |
+| **Tổng cộng** | **Đảm bảo tối thiểu >= 8 giờ/tuần**                                                                                                              | **8.0 giờ** | **Hoàn thành đúng tiến độ Tuần 3**        |
 
 ### Kế hoạch Tuần 4 (26/12/2026 – 01/01/2027)
 

@@ -96,7 +96,7 @@ Toàn bộ ảnh chụp màn hình đều thể hiện đầy đủ thông tin t
 | 12/12/2026        | Lập trình hàm Lambda ClassScheduleManager (Python boto3), cấu hình biến môi trường và gán quyền LabRole.                       | 3.0 giờ          | Hoàn thiện mã nguồn Lambda hỗ trợ đủ 3 dịch vụ và xuất metric CloudWatch.      |
 | 12/12/2026        | Thiết lập 3 lịch chạy định kỳ trên EventBridge Scheduler theo múi giờ Asia/Ho_Chi_Minh và kiểm thử đơn lẻ trên EC2.       | 2.5 giờ          | 3 lịch trình ở trạng thái Enabled; CloudWatch ghi nhận dữ liệu thành công.       |
 | 12/12/2026        | Khởi tạo RDS db.t3.micro và SageMaker ml.t3.medium, chạy kiểm thử tổng hợp (report, start, stop) và dừng toàn bộ tài nguyên. | 3.0 giờ          | Email SNS báo đủ 3 dịch vụ; cả 3 tài nguyên chuyển trạng thái Stopped an toàn. |
-|                   |                                                                                                                                            |                   |                                                                                            |
+| **Tổng cộng** | **Đảm bảo tối thiểu >= 8 giờ/tuần** | **8.5 giờ** | **Hoàn thành đúng tiến độ Tuần 2** |
 
 ## 7. KHÓ KHĂN GẶP PHẢI VÀ KẾ HOẠCH TUẦN 3
 
