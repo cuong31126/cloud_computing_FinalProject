@@ -28,6 +28,9 @@
   - Xác nhận đầy đủ bảng **Worklog Tuần 3** theo ngày với tổng **`8.0 giờ`** (`2 + 2 + 2 + 2`), khớp mốc thực hiện **`19/12/2026`** của commit `a815ee0`.
   - Đồng bộ mô tả trạng thái dừng của các tài nguyên ở Mục 5 (`EC2 và SageMaker ở trạng thái dừng`).
   - Liên kết đầy đủ 6 ảnh minh chứng (`testerror.png`, `log_inalarm.png`, `gmail_alarm.png`, `stack_resources.png`, `stack_output.png`, `deleteStack.png`) gắn với commit `a815ee0`.
+- **Cập nhật mã nguồn Lambda `ClassScheduleManager` (bổ sung cô lập lỗi):**
+  - Bọc `try...except Exception as e` độc lập quanh từng lời gọi `handle_ec2(action)`, `handle_rds(action)` và `handle_sagemaker(action)` trong `lambda_handler` nhằm đảm bảo lỗi ở một dịch vụ không làm gián đoạn hai dịch vụ còn lại.
+  - Thu thập thông báo lỗi vào danh sách `errors`, đính kèm mục *"Cảnh báo lỗi quét dịch vụ"* vào nội dung email báo cáo SNS (khi `action == 'report'`) và trả về trường `'errors'` trong kết quả JSON của hàm Lambda.
 
 ---
 
@@ -41,6 +44,7 @@
 | `baocaotuan1/BaoCao_Tuan_1.docx` | Chuẩn hóa nội dung mục thực hành, chèn ảnh `s3.png`, đánh lại số thứ tự hình `1.1–1.4` và bổ sung bảng Worklog Tuần 1 (`8.5 giờ`). |
 | `baocaotuan2/baocaotuan2.md` | Hoàn thiện dòng tổng hợp số giờ Worklog Tuần 2 (`8.5 giờ`). |
 | `baocaotuan3/baocaotuan3.md` | Chuẩn hóa câu chữ Mục 5, hoàn thiện ngày `19/12/2026` trong bảng Worklog Tuần 3 (`8.0 giờ`) và cập nhật liên kết minh chứng. |
+| Lambda `ClassScheduleManager` (AWS Console) | Bổ sung `try...except` cô lập lỗi theo từng dịch vụ (EC2, RDS, SageMaker), đưa danh sách `errors` vào email báo cáo SNS và JSON trả về. |
 
 ---
 
@@ -49,4 +53,5 @@
 - **Worklog Tuần 1 – Tuần 3:** Tuần 1 **`8.5 giờ`**, Tuần 2 **`8.5 giờ`**, Tuần 3 **`8.0 giờ`** — đều đạt yêu cầu tối thiểu `8 giờ/tuần`.
 - **Tính nhất quán minh chứng:** Toàn bộ hình ảnh liên kết trong báo cáo đều tồn tại đúng đường dẫn, thể hiện đầy đủ Account ID `8796-6617-8819`, Region `us-east-1` và dấu thời gian thực tế.
 - **Trạng thái tài nguyên:** Thống nhất EC2 ở trạng thái **`Stopped`** xuyên suốt báo cáo và ảnh chụp minh chứng.
+- **Tính nhất quán mã nguồn và báo cáo:** Hàm `lambda_handler` của `ClassScheduleManager` đã triển khai `try...except` cô lập lỗi theo từng dịch vụ, khớp với nội dung phân tích Resilience / Failure Mode Analysis.
 - **Vệ sinh repository:** Không còn tệp Word tạm (`~$...`) hoặc tệp ảnh rỗng dư thừa trong thư mục dự án.
